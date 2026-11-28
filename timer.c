@@ -186,6 +186,71 @@ for (i = 0; i < n; i++)
 
 
 
+//shortest job first fonksiyonu
+void sjf(int n, int orjinalNo[], int orjinalGelis[], int orjinalCpu[] )
+{
+int no[MAX], gelis[MAX], cpu[MAX], bitis[MAX], donus[MAX], bekleme[MAX], tamamlandi[MAX], kalanSure[MAX], i, tamamlananSayisi = 0, secilen, minCpu, zaman = 0, baslangic;
+float ortalamaBekleme, ortalamaDonus;
+
+printf("\n=== SJF CIZELGELEME ===\n");
+
+//kopyala
+veriKopyala(n, orjinalNo, orjinalGelis, orjinalCpu, no, gelis, cpu, bitis, donus, bekleme, tamamlandi, kalanSure);
+//sayaclari sifirla
+baglamDegisimi = 0;
+sonSurec = -1;
+ganttPrintEyle(0, 0, 0, 1);
+
+while(tamamlananSayisi < n)
+{
+secilen = -1;
+minCpu = 999999;
+for (i = 0; i < n; i++)
+{
+    if (tamamlandi[i] == 0 && gelis[i] <= zaman)
+    {
+        if (cpu[i] < minCpu )
+        {
+            minCpu = cpu[i];
+            secilen = i;
+
+
+        }
+
+
+
+    }
+
+}
+
+if (secilen == -1)
+    {
+        ganttPrintEyle(-1, zaman, zaman + 1, 0);
+        zaman++;
+    }
+    else
+    {
+        baslangic = zaman;
+        zaman = zaman + cpu[secilen];
+        bitis[secilen] = zaman;
+
+        ganttPrintEyle(no[secilen], baslangic, bitis[secilen], 0);
+
+        donus[secilen] = bitis[secilen] - gelis[secilen];
+        bekleme[secilen] = donus[secilen] - cpu[secilen];
+
+        tamamlandi[secilen] = 1;
+        tamamlananSayisi++;
+    }
+
+}
+
+    printf("\n");
+    ortalamalar(donus, bekleme, n, &ortalamaBekleme, &ortalamaDonus);
+    tabloYazdir(n, no, gelis, cpu, bitis, donus, bekleme, ortalamaBekleme, ortalamaDonus);
+}
+
+
 
 
 

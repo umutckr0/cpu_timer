@@ -123,7 +123,10 @@ printf("Baglam Degisimi: %d\n", baglamDegisimi);
 
 void fcfs(int n, int orjinalNo[], int orjinalGelis[], int orjinalCpu[] )
 {
-int no[MAX], gelis[MAX], cpu[MAX], bitis[MAX], donus[MAX], bekleme[MAX], tamamlandi[MAX], kalanSure[MAX], i, j, temp, zaman = 0;
+int no[MAX], gelis[MAX], cpu[MAX], bitis[MAX], donus[MAX], bekleme[MAX], tamamlandi[MAX], kalanSure[MAX], i, j, temp, zaman = 0, baslangic;
+float ortalamaBekleme, ortalamaDonus;
+
+printf("\n=== FCFS CIZELGELEME ===\n");
 
 //kopyala
 veriKopyala(n, orjinalNo, orjinalGelis, orjinalCpu, no, gelis, cpu, bitis, donus, bekleme, tamamlandi, kalanSure);
@@ -132,7 +135,55 @@ baglamDegisimi = 0;
 sonSurec = -1;
 ganttPrintEyle(0, 0, 0, 1);
 
+for (i = 0; i < n - 1; i++)
+{
+
+    for (j = 0; j < n - i -1;j++)
+    {
+        if(gelis[j] > gelis[j + 1] || (gelis[j] == gelis[j + 1] && no[j] > no[j + 1]))
+        {
+            //gelis fonk takasaı
+            temp = gelis[j];
+            gelis[j] = gelis[j + 1];
+            gelis[j + 1] = temp;
+
+            //cpu takasi
+            temp = cpu[j];
+            cpu[j] = cpu[j + 1];
+            cpu[j + 1] = temp;
+
+            temp = no[j];
+            no[j] = no[j + 1];
+            no[j + 1] = temp;
+
+        }
+    }
+
+
+    }
+for (i = 0; i < n; i++)
+    {
+        if (zaman < gelis[i])
+        {
+            ganttPrintEyle(-1, zaman, gelis[i], 0);
+            zaman = gelis[i];
+        }
+
+        baslangic = zaman;
+        zaman = zaman + cpu[i];
+        bitis[i] = zaman;
+
+        ganttPrintEyle(no[i], baslangic, bitis[i], 0);
+
+        donus[i] = bitis[i] - gelis[i];
+        bekleme[i] = donus[i] - cpu[i];
+    }
+
+    printf("\n");
+    ortalamalar(donus, bekleme, n, &ortalamaBekleme, &ortalamaDonus);
+    tabloYazdir(n, no, gelis, cpu, bitis, donus, bekleme, ortalamaBekleme, ortalamaDonus);
 }
+
 
 
 
@@ -162,10 +213,10 @@ int main (void)
     
     
     
-    
-    
-    
 
+    
+    
+    
 
     return 0 ;
 }

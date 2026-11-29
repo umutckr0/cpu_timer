@@ -250,6 +250,118 @@ if (secilen == -1)
     tabloYazdir(n, no, gelis, cpu, bitis, donus, bekleme, ortalamaBekleme, ortalamaDonus);
 }
 
+// round robin fonksiyonu
+void roundRobin(int n, int orjinalNo[], int orjinalGelis[], int orjinalCpu[], int zamanDilimi)
+{
+    int no[MAX], gelis[MAX], cpu[MAX], bitis[MAX], donus[MAX], bekleme[MAX], tamamlandi[MAX], kalanSure[MAX];
+    int hazirKuyrugu[MAX * 10], kuyruktaMi[MAX], kuyrukBasi = 0, kuyrukSonu = 0;
+    int i, j, temp, zaman = 0, tamamlananSayisi = 0, baslangic, seciliSurec, calisilanSure;
+    float ortalamaBekleme, ortalamaDonus;
+
+    printf("\n=== ROUND ROBIN CIZELGELEME (Zaman Dilimi = %d) ===\n", zamanDilimi);
+
+    // kopyala ve sifirla
+    veriKopyala(n, orjinalNo, orjinalGelis, orjinalCpu, no, gelis, cpu, bitis, donus, bekleme, tamamlandi, kalanSure);
+    baglamDegisimi = 0;
+    sonSurec = -1;
+    ganttPrintEyle(0, 0, 0, 1);
+
+    for (i = 0; i < n; i++)
+    {
+        kuyruktaMi[i] = 0;
+    }
+
+    // gelis sirasina gore ilk siralama
+    for (i = 0; i < n - 1; i++)
+    {
+        for (j = 0; j < n - i - 1; j++)
+        {
+            if (gelis[j] > gelis[j + 1] || (gelis[j] == gelis[j + 1] && no[j] > no[j + 1]))
+            {
+                temp = gelis[j]; gelis[j] = gelis[j + 1]; gelis[j + 1] = temp;
+                temp = cpu[j]; cpu[j] = cpu[j + 1]; cpu[j + 1] = temp;
+                temp = kalanSure[j]; kalanSure[j] = kalanSure[j + 1]; kalanSure[j + 1] = temp;
+                temp = no[j]; no[j] = no[j + 1]; no[j + 1] = temp;
+            }
+        }
+    }
+        // 0. saniyede gelenleri kuyruga ekle
+    for (i = 0; i < n; i++)
+    {
+        if (gelis[i] <= zaman && kuyruktaMi[i] == 0)
+        {
+            hazirKuyrugu[kuyrukSonu++] = i;
+            kuyruktaMi[i] = 1;
+        }
+    }
+
+    // kuyruk dongusu
+    while (tamamlananSayisi < n)
+    {
+        if (kuyrukBasi == kuyrukSonu)
+        {
+            ganttPrintEyle(-1, zaman, zaman + 1, 0);
+            zaman++;
+
+            for (i = 0; i < n; i++)
+            {
+                if (gelis[i] <= zaman && kuyruktaMi[i] == 0)
+                {
+                    hazirKuyrugu[kuyrukSonu++] = i;
+                    kuyruktaMi[i] = 1;
+                }
+            }
+        }
+        else
+        {
+            seciliSurec = hazirKuyrugu[kuyrukBasi++];
+
+            if (kalanSure[seciliSurec] < zamanDilimi)
+            {
+                calisilanSure = kalanSure[seciliSurec];
+            }
+            else
+            {
+                calisilanSure = zamanDilimi;
+            }
+
+            baslangic = zaman;
+            zaman = zaman + calisilanSure;
+            kalanSure[seciliSurec] = kalanSure[seciliSurec] - calisilanSure;
+
+            ganttPrintEyle(no[seciliSurec], baslangic, zaman, 0);
+
+            // calisma sirasinda yeni gelenleri kuyruga al
+            for (i = 0; i < n; i++)
+            {
+                if (gelis[i] <= zaman && kuyruktaMi[i] == 0 && tamamlandi[i] == 0)
+                {
+                    hazirKuyrugu[kuyrukSonu++] = i;
+                    kuyruktaMi[i] = 1;
+                }
+            }
+
+            // surec bitti mi kontrolu
+            if (kalanSure[seciliSurec] == 0)
+            {
+                bitis[seciliSurec] = zaman;
+                donus[seciliSurec] = bitis[seciliSurec] - gelis[seciliSurec];
+                bekleme[seciliSurec] = donus[seciliSurec] - cpu[seciliSurec];
+                tamamlandi[seciliSurec] = 1;
+                tamamlananSayisi++;
+            }
+            else
+            {
+                hazirKuyrugu[kuyrukSonu++] = seciliSurec;
+            }
+        }
+    }
+
+    printf("\n");
+    ortalamalar(donus, bekleme, n, &ortalamaBekleme, &ortalamaDonus);
+    tabloYazdir(n, no, gelis, cpu, bitis, donus, bekleme, ortalamaBekleme, ortalamaDonus);
+}
+
 
 
 
@@ -267,21 +379,41 @@ if (secilen == -1)
 //***************
 //*Ana Fonksiyon*
 //***************
-int main (void)
+
+int main(void)
 {
-    
-//orjinal diziler
+    // orjinal diziler
     int orjinalNo[MAX], orjinalGelis[MAX], orjinalCpu[MAX];
-    
-//islem dizileri
-    int no[MAX], gelis[MAX], cpu[MAX], bitis[MAX], donus[MAX], bekleme[MAX], tamamlandi[MAX], kalanSure[MAX];
-    
-    
-    
+    int n, zamanDilimi, i;
 
-    
-    
-    
+    printf("Surec sayisini giriniz (max %d): ", MAX);
+    scanf("%d", &n);
 
-    return 0 ;
+    if (n <= 0 || n > MAX)
+    {
+        printf("Gecersiz surec sayisi!\n");
+        return 1;
+    }
+
+    for (i = 0; i < n; i++)
+    {
+        orjinalNo[i] = i + 1;
+        printf("P%d icin Gelis ve CPU suresini giriniz: ", orjinalNo[i]);
+        scanf("%d %d", &orjinalGelis[i], &orjinalCpu[i]);
+    }
+
+    printf("Round Robin icin zaman dilimini giriniz: ");
+    scanf("%d", &zamanDilimi);
+
+    if (zamanDilimi <= 0)
+    {
+        printf("Zaman dilimi pozitif olmalidir!\n");
+        return 1;
+    }
+
+    fcfs(n, orjinalNo, orjinalGelis, orjinalCpu);
+    sjf(n, orjinalNo, orjinalGelis, orjinalCpu);
+    roundRobin(n, orjinalNo, orjinalGelis, orjinalCpu, zamanDilimi);
+
+    return 0;
 }

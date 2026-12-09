@@ -14,7 +14,8 @@ int sonSurec = -1;
 
 
 //verileri saklama sıfırlama fonksiyonu
-void veriKopyala (int n, int orjinalNo[], int orjinalGelis[], int orjinalCpu[],int no[], int gelis[], int cpu[], int bitis[], int donus[],int bekleme[], int tamamlandi[], int kalanSure[])
+void veriKopyala (int n, int orjinalNo[], int orjinalGelis[], int orjinalCpu[],int no[], int gelis[],
+int cpu[], int bitis[], int donus[],int bekleme[], int tamamlandi[], int kalanSure[])
 {
 int i;
 
@@ -30,10 +31,7 @@ cpu[i] = orjinalCpu[i];
 
 //sifirlama
 bitis[i] = donus[i] = bekleme[i] = tamamlandi[i] = 0;
-
-
     }
-
 }
 
 
@@ -361,17 +359,6 @@ void roundRobin(int n, int orjinalNo[], int orjinalGelis[], int orjinalCpu[], in
     ortalamalar(donus, bekleme, n, &ortalamaBekleme, &ortalamaDonus);
     tabloYazdir(n, no, gelis, cpu, bitis, donus, bekleme, ortalamaBekleme, ortalamaDonus);
 }
-
-
-
-
-
-
-
-
-
-
-
 
 
 

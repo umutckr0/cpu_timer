@@ -36,7 +36,7 @@ bitis[i] = donus[i] = bekleme[i] = tamamlandi[i] = 0;
 
 
 //gantt blogunu yazdirma fonksiyonu
-void ganttPrintEyle(int surecId, int baslangic, int bitis, int sifirla)
+void ganttPrint(int surecId, int baslangic, int bitis, int sifirla)
 {
 static int blokSayaci = 0;
 
@@ -131,7 +131,7 @@ veriKopyala(n, orjinalNo, orjinalGelis, orjinalCpu, no, gelis, cpu, bitis, donus
 //sayaclari sifirla
 baglamDegisimi = 0;
 sonSurec = -1;
-ganttPrintEyle(0, 0, 0, 1);
+ganttPrint(0, 0, 0, 1);
 
 for (i = 0; i < n - 1; i++)
 {
@@ -163,7 +163,7 @@ for (i = 0; i < n; i++)
     {
         if (zaman < gelis[i])
         {
-            ganttPrintEyle(-1, zaman, gelis[i], 0);
+            ganttPrint(-1, zaman, gelis[i], 0);
             zaman = gelis[i];
         }
 
@@ -171,7 +171,7 @@ for (i = 0; i < n; i++)
         zaman = zaman + cpu[i];
         bitis[i] = zaman;
 
-        ganttPrintEyle(no[i], baslangic, bitis[i], 0);
+        ganttPrint(no[i], baslangic, bitis[i], 0);
 
         donus[i] = bitis[i] - gelis[i];
         bekleme[i] = donus[i] - cpu[i];
@@ -197,7 +197,7 @@ veriKopyala(n, orjinalNo, orjinalGelis, orjinalCpu, no, gelis, cpu, bitis, donus
 //sayaclari sifirla
 baglamDegisimi = 0;
 sonSurec = -1;
-ganttPrintEyle(0, 0, 0, 1);
+ganttPrint(0, 0, 0, 1);
 
 while(tamamlananSayisi < n)
 {
@@ -223,7 +223,7 @@ for (i = 0; i < n; i++)
 
 if (secilen == -1)
     {
-        ganttPrintEyle(-1, zaman, zaman + 1, 0);
+        ganttPrint(-1, zaman, zaman + 1, 0);
         zaman++;
     }
     else
@@ -232,7 +232,7 @@ if (secilen == -1)
         zaman = zaman + cpu[secilen];
         bitis[secilen] = zaman;
 
-        ganttPrintEyle(no[secilen], baslangic, bitis[secilen], 0);
+        ganttPrint(no[secilen], baslangic, bitis[secilen], 0);
 
         donus[secilen] = bitis[secilen] - gelis[secilen];
         bekleme[secilen] = donus[secilen] - cpu[secilen];
@@ -262,7 +262,7 @@ void roundRobin(int n, int orjinalNo[], int orjinalGelis[], int orjinalCpu[], in
     veriKopyala(n, orjinalNo, orjinalGelis, orjinalCpu, no, gelis, cpu, bitis, donus, bekleme, tamamlandi, kalanSure);
     baglamDegisimi = 0;
     sonSurec = -1;
-    ganttPrintEyle(0, 0, 0, 1);
+    ganttPrint(0, 0, 0, 1);
 
     for (i = 0; i < n; i++)
     {
@@ -298,7 +298,7 @@ void roundRobin(int n, int orjinalNo[], int orjinalGelis[], int orjinalCpu[], in
     {
         if (kuyrukBasi == kuyrukSonu)
         {
-            ganttPrintEyle(-1, zaman, zaman + 1, 0);
+            ganttPrint(-1, zaman, zaman + 1, 0);
             zaman++;
 
             for (i = 0; i < n; i++)
@@ -327,7 +327,7 @@ void roundRobin(int n, int orjinalNo[], int orjinalGelis[], int orjinalCpu[], in
             zaman = zaman + calisilanSure;
             kalanSure[seciliSurec] = kalanSure[seciliSurec] - calisilanSure;
 
-            ganttPrintEyle(no[seciliSurec], baslangic, zaman, 0);
+            ganttPrint(no[seciliSurec], baslangic, zaman, 0);
 
             // calisma sirasinda yeni gelenleri kuyruga al
             for (i = 0; i < n; i++)
